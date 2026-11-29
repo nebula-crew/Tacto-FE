@@ -9,7 +9,7 @@ import { colors as c } from '../constants/theme';
 const slides = [
   { scene: 'path' as const, eyebrow: '길 위의 작은 불편을 발견하는 방법', title: '매일 걷는 길을\n조금 더 안전하게', body: '점자블록의 연결과 배치를 살펴보세요.\n사진 한 장으로 확인을 시작할 수 있어요.', label: '사진 한 장으로 시작' },
   { scene: 'capture' as const, eyebrow: '복잡한 준비 없이', title: '촬영하거나 고르면\n점검 준비 끝', body: '점자블록과 주변 길이 함께 보이도록 찍어 주세요. 갤러리 사진도 사용할 수 있어요.', label: '촬영 · 갤러리에서 선택' },
-  { scene: 'report' as const, eyebrow: '확인에서 다음 행동까지', title: '결과를 이해하고\n필요한 곳에 알리기', body: '항목별 보고서로 확인할 곳을 살펴보세요. 오류가 의심되면 신고할 내용을 준비할 수 있어요.', label: '보고서와 신고 안내' },
+  { scene: 'report' as const, eyebrow: '확인에서 다음 행동까지', title: '결과를 이해하고\n필요한 곳에 알리기', body: '항목별 보고서로 확인할 곳을 살펴보세요.\n오류가 의심되면 신고할 내용을\n준비할 수 있어요.', label: '보고서와 신고 안내' },
 ];
 export default function Onboarding() {
   const state = useInspection();

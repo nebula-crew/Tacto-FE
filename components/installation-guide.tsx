@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { installationGuides, selectInstallationGuides, problemRegions, guideLayouts, issueLayouts, GUIDE_COLUMNS, GUIDE_ROWS, type InstallationGuide as GuideDefinition, type GuideScene, type GridPoint } from '../constants/installation-guides';
+import { installationGuides, selectInstallationGuides, problemRegions, guideLayouts, issueLayouts, GUIDE_COLUMNS, GUIDE_ROWS, type GuideScene, type GridPoint } from '../constants/installation-guides';
 import { colors as c } from '../constants/theme';
 import type { Inspection } from '../types/inspection';
 
@@ -69,16 +69,13 @@ function Diagram({ scene, capture, label, suspected = false, compact = false }: 
   </View>;
 }
 
-export function GuideIllustration({ guide, status }: { guide: GuideDefinition; status: Inspection['status'] }) {
-  return <View style={a.media}><Diagram scene={guide.scene} capture={!!guide.capture} label={guide.caption} suspected={status === 'suspected'} /></View>;
-}
 export function CorrectInstallationExample({ code }: { code: string }) {
   const guides = installationGuides[code]?.filter(guide => !guide.capture);
   if (!guides?.length) return null;
   return <View style={a.correctExample}>
     <Text style={a.correctHeading}>올바른 설치 예시</Text>
     <View style={a.correctFigures}>
-      {guides.map(guide => <View key={guide.title} style={[a.correctItem, guides.length > 1 && { width: '45%', maxWidth: 120 }]}>
+      {guides.map(guide => <View key={guide.title} style={a.correctItem}>
         <View style={a.correctMedia}><Diagram scene={guide.scene} capture={false} label={guide.caption} compact /></View>
         {guides.length > 1 && <Text style={a.legendText}>{guide.title}</Text>}
       </View>)}
@@ -90,25 +87,26 @@ export function CorrectInstallationExample({ code }: { code: string }) {
 export function InstallationGuide({ checks, status, photoUri }: { checks: Inspection['checks']; status: Inspection['status']; photoUri?: string }) {
   const [index, setIndex] = useState(0);
   const [media, setMedia] = useState<'guide' | 'photo'>('guide');
+  const photo = photoUri ? { uri: photoUri } : null;
   const unique = selectInstallationGuides(checks.filter(check => check.status === status), status);
-  if (status === 'normal' || !unique.length) return photoUri ? <View style={a.card}>
+  if (status === 'normal' || !unique.length) return photo ? <View style={a.card}>
     <Text style={a.eyebrow}>촬영한 사진</Text>
-    <View style={a.media}><Image source={{ uri: photoUri }} resizeMode="contain" accessibilityLabel="점검에 사용한 촬영 사진" style={a.photo} /></View>
+    <View style={a.media}><Image source={photo} resizeMode="contain" accessibilityLabel="점검에 사용한 촬영 사진" style={a.photo} /></View>
   </View> : null;
   const selectedIndex = Math.min(index, unique.length - 1);
   const selected = unique[selectedIndex];
   const guideLabel = selected.capture ? '확인 어려운 부분' : status === 'suspected' ? '오류 예시' : '설치 예시';
   return <View style={a.card}>
-    <Text style={a.eyebrow}>{selected.capture ? '사진에서 판단하기 어려운 부분이에요' : status === 'suspected' ? '어떤 부분이 잘못됐는지 살펴보세요' : '확인한 설치 모습을 참고해 주세요'}</Text>
+    <Text style={a.eyebrow}>{selected.capture ? '사진에서 판단하기 어려운 부분이에요' : status === 'suspected' ? '오류가 의심되는 부분을 확인해 주세요' : '확인한 설치 모습을 참고해 주세요'}</Text>
     {unique.length > 1 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={a.tabs}>
       {unique.map((guide, i) => <Pressable key={guide.title} accessibilityRole="button" accessibilityState={{ selected: i === selectedIndex }} onPress={() => setIndex(i)} style={[a.tab, i === selectedIndex && a.activeTab]}><Text style={{ color: i === selectedIndex ? c.greenInk : c.muted, fontSize: 12 }}>{guide.title}</Text></Pressable>)}
     </ScrollView>}
     <View style={a.media}>
-      {media === 'photo' && photoUri
-        ? <Image source={{ uri: photoUri }} resizeMode="contain" accessibilityLabel="점검에 사용한 촬영 사진" style={a.photo} />
+      {media === 'photo' && photo
+        ? <Image source={photo} resizeMode="contain" accessibilityLabel="점검에 사용한 촬영 사진" style={a.photo} />
         : <Diagram scene={selected.scene} capture={!!selected.capture} label={selected.caption} suspected={status === 'suspected'} />}
     </View>
-    {photoUri && <View style={a.switcher}>
+    {photo && <View style={a.switcher}>
       <Pressable accessibilityRole="button" accessibilityState={{ selected: media === 'guide' }} onPress={() => setMedia('guide')} style={[a.switchButton, media === 'guide' && a.selectedButton]}>
         <Text style={[a.switchText, media === 'guide' && a.selectedText]}>{guideLabel}</Text>
       </Pressable>
@@ -116,26 +114,24 @@ export function InstallationGuide({ checks, status, photoUri }: { checks: Inspec
         <Text style={[a.switchText, media === 'photo' && a.selectedText]}>촬영한 사진</Text>
       </Pressable>
     </View>}
-    <View style={a.description}><Text style={a.title}>{selected.title}</Text><Text style={a.caption}>{selected.caption}</Text></View>
-    <Text style={a.note}>{selected.capture ? '판정 보류는 설치 오류를 의미하지 않아요.' : status === 'suspected' ? '판정 항목을 설명하는 오류 예시예요. 촬영 사진을 그대로 재현한 그림은 아니에요.' : '설치 기준을 설명하는 개념도예요. 실제 치수와 간격은 표현하지 않았어요.'}</Text>
   </View>;
 }
 
 const a = StyleSheet.create({
-  card: { backgroundColor: '#F3F8F5', borderRadius: 20, padding: 16, gap: 12 },
+  card: { backgroundColor: '#F8FBF9', borderRadius: 20, padding: 16, gap: 12 },
   eyebrow: { color: c.greenInk, fontSize: 12, fontWeight: '600' },
   tabs: { gap: 8 },
   tab: { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: c.paper, minHeight: 44, justifyContent: 'center' },
   activeTab: { backgroundColor: '#D8EFE2' },
-  media: { width: '100%', maxWidth: 390, aspectRatio: GUIDE_COLUMNS / (GUIDE_ROWS + 1), alignSelf: 'center', overflow: 'hidden', borderRadius: 10, backgroundColor: '#F3F8F5' },
+  media: { width: '100%', maxWidth: 390, height: 240, alignSelf: 'center', overflow: 'hidden', borderRadius: 10, backgroundColor: '#F8FBF9' },
   photo: { width: '100%', height: '100%' },
-  switcher: { flexDirection: 'row', backgroundColor: '#E4EDE7', padding: 4, borderRadius: 12, gap: 4 },
+  switcher: { flexDirection: 'row', backgroundColor: '#E9F0EB', padding: 4, borderRadius: 12, gap: 4 },
   switchButton: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 9, paddingHorizontal: 8 },
   selectedButton: { backgroundColor: c.paper },
   switchText: { color: c.muted, fontSize: 13, fontWeight: '500' },
   selectedText: { color: c.greenInk, fontWeight: '700' },
   figure: { width: '100%', height: '100%', gap: 10, alignItems: 'center', justifyContent: 'center' },
-  canvas: { width: '100%', maxWidth: 390, aspectRatio: GUIDE_COLUMNS / GUIDE_ROWS, borderRadius: 8, overflow: 'hidden' },
+  canvas: { width: '100%', maxWidth: 300, aspectRatio: GUIDE_COLUMNS / GUIDE_ROWS, borderRadius: 8, overflow: 'hidden' },
   cell: { position: 'absolute', width: `${100 / GUIDE_COLUMNS}%`, height: '20%' },
   tile: { position: 'absolute', left: '3%', top: '3%', width: '94%', height: '94%', borderRadius: 2, backgroundColor: '#E4BF56', borderWidth: 0.5, borderColor: '#B28B30' },
   stripe: { position: 'absolute', left: 0, top: '33%', width: '100%', height: '34%', backgroundColor: '#FFFFFF' },
@@ -146,8 +142,7 @@ const a = StyleSheet.create({
   swatch: { width: 14, height: 14, borderRadius: 2 },
   roadSwatch: { backgroundColor: '#555D59', justifyContent: 'center' },
   legendStripe: { height: 4, backgroundColor: c.paper },
-  description: { marginTop: 12, gap: 8 },
-  compactCanvas: { width: '100%' },
+  compactCanvas: { width: '100%', maxWidth: 320 },
   problem: { position: 'absolute', borderWidth: 4, borderColor: '#C34F3B', borderRadius: 4 },
   problemMark: { position: 'absolute', right: -5, top: -6, width: 16, height: 16, borderRadius: 8, overflow: 'hidden', color: '#FFFFFF', backgroundColor: '#C34F3B', fontSize: 11, lineHeight: 16, textAlign: 'center', fontWeight: '700' },
   problemSwatch: { borderWidth: 3, borderColor: '#C34F3B' },
@@ -155,10 +150,8 @@ const a = StyleSheet.create({
   question: { color: '#FFFFFF', fontSize: 25, fontWeight: '700' },
   correctExample: { padding: 12, borderRadius: 12, backgroundColor: '#F3F8F5', gap: 10 },
   correctHeading: { color: c.greenInk, fontSize: 12, fontWeight: '600' },
-  correctFigures: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10 },
-  correctItem: { width: 180, alignItems: 'center', gap: 6 },
+  correctFigures: { alignItems: 'center', gap: 16 },
+  correctItem: { width: '100%', maxWidth: 320, alignItems: 'center', gap: 8 },
   correctMedia: { width: '100%', aspectRatio: GUIDE_COLUMNS / GUIDE_ROWS },
-  title: { color: c.ink, fontSize: 16, fontWeight: '600' },
-  caption: { color: c.muted, fontSize: 13, lineHeight: 21 },
   note: { color: c.muted, fontSize: 11, lineHeight: 17 },
 });

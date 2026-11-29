@@ -330,3 +330,24 @@ test('separated crosswalk examples keep dot and linear tiles joined together', (
     assert.ok(blocks.some(([r, c]) => rows[r][c] === 'L'));
   }
 });
+
+test('report descriptions keep conversational copy and preserve original server messages', () => {
+  const { parseInspection } = load('services/inspection-schema.ts');
+  const { installationGuides } = load('constants/installation-guides.ts');
+  const message = '입구의 선형 블록 돌출선이 횡단보도 진행 방향과 약 30° 다른 것으로 보여요.';
+  const result = parseInspection({ inspection_id: 'conversational', overall: 'suspected', scope: {}, findings: [{ code: 'C4', verdict: 'suspected', message }] });
+  assert.equal(result.checks[0].sourceMessages[0], message);
+  assert.match(result.checks[0].detail, /다른 것으로 보여요/);
+  assert.match(installationGuides.C5[0].caption, /예시예요/);
+});
+
+test('C5 suspected title states the missing guide while normal and hold titles stay neutral', () => {
+  const { reportCheckTitle } = load('services/report-copy.ts');
+  assert.equal(reportCheckTitle({ code: 'C5', status: 'suspected', title: '입구까지 이어지는 선형 안내 확인' }), '입구로 이어지는 선형 안내 없음');
+  const { parseInspection } = load('services/inspection-schema.ts');
+  for (const verdict of ['suspected', 'normal', 'hold']) {
+    const result = parseInspection({ inspection_id: 'c5-title', overall: verdict, scope: {}, findings: [{ code: 'C5', verdict, message: '점검 내용' }] });
+    if (verdict === 'suspected') assert.equal(result.checks[0].title, '입구로 이어지는 선형 안내 없음');
+    else assert.doesNotMatch(result.checks[0].title, /안내 없음/);
+  }
+});
