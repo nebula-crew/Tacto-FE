@@ -15,7 +15,12 @@ export function Button({ title, onPress, secondary, disabled, loading, style }: 
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!disabled || !!loading, busy: !!loading }} disabled={disabled || loading} onPress={onPress} style={({ pressed }) => [s.button, secondary && s.secondary, style, (disabled || pressed || loading) && { opacity: 0.55 }]}>{loading && <ActivityIndicator color={c.onGreen} />}<Text style={[s.buttonText, secondary && { color: c.ink }]}>{title}</Text></Pressable>;
 }
 export const labels: Record<CheckStatus, string> = { suspected: '오류 의심', normal: '정상 추정', hold: '판정 보류', not_applicable: '미적용' };
-export function Badge({ status }: { status: CheckStatus }) { return <View style={[s.badge, status === 'suspected' && { backgroundColor: c.amberBg }]}><Text style={{ color: status === 'suspected' ? c.amber : c.greenInk, fontSize: 12, fontWeight: '600' }}>{labels[status]}</Text></View>; }
+export function Badge({ status }: { status: CheckStatus }) {
+  const suspected = status === 'suspected';
+  return <View style={[s.badge, suspected && { backgroundColor: c.dangerBg, borderWidth: 1, borderColor: c.dangerLine }]}>
+    <Text style={{ color: suspected ? c.danger : c.greenInk, fontSize: 12, lineHeight: 16, fontWeight: '600' }}>{labels[status]}</Text>
+  </View>;
+}
 export function ErrorMessage({ message }: { message: string }) { return message ? <Text accessibilityRole="alert" style={s.error}>{message}</Text> : null; }
 export const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: c.bg }, page: { flexGrow: 1, padding: 22, gap: 22, width: '100%', maxWidth: 540, alignSelf: 'center', paddingBottom: 32 },
@@ -26,6 +31,6 @@ export const s = StyleSheet.create({
   eyebrow: { color: c.muted, fontSize: 12, letterSpacing: 0.5 }, title: { color: c.ink, fontSize: 30, fontWeight: '700', lineHeight: 42, letterSpacing: -1.1 }, text: { color: c.muted, fontSize: 14, lineHeight: 24 },
   card: { padding: 22, backgroundColor: c.paper, borderRadius: 22, gap: 16, boxShadow: '0px 5px 22px rgba(28, 53, 36, 0.05)' },
   heading: { color: c.ink, fontSize: 18, fontWeight: '600', lineHeight: 27, letterSpacing: -0.3 }, button: { minHeight: 56, padding: 16, backgroundColor: c.green, borderRadius: 14, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10 },
-  secondary: { backgroundColor: c.paper, borderWidth: 1, borderColor: c.line }, buttonText: { color: c.onGreen, fontWeight: '600', fontSize: 15 }, badge: { alignSelf: 'flex-start', backgroundColor: c.soft, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 7 },
+  secondary: { backgroundColor: c.paper, borderWidth: 1, borderColor: c.line }, buttonText: { color: c.onGreen, fontWeight: '600', fontSize: 15 }, badge: { alignSelf: 'flex-start', backgroundColor: c.soft, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 7 },
   image: { width: '100%', height: 285, borderRadius: 18, backgroundColor: c.paper }, error: { color: '#9E382C', fontSize: 14, lineHeight: 23 }, divider: { height: 1, backgroundColor: c.line }, footer: { marginTop: 'auto', gap: 12 },
 });
