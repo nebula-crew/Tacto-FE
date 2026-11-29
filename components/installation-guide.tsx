@@ -118,14 +118,14 @@ export function InstallationGuide({ checks, status, photoUri }: { checks: Inspec
 }
 
 const a = StyleSheet.create({
-  card: { backgroundColor: '#F3F8F5', borderRadius: 20, padding: 16, gap: 12 },
+  card: { backgroundColor: '#F8FBF9', borderRadius: 20, padding: 16, gap: 12 },
   eyebrow: { color: c.greenInk, fontSize: 12, fontWeight: '600' },
   tabs: { gap: 8 },
   tab: { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: c.paper, minHeight: 44, justifyContent: 'center' },
   activeTab: { backgroundColor: '#D8EFE2' },
-  media: { width: '100%', maxWidth: 390, height: 240, alignSelf: 'center', overflow: 'hidden', borderRadius: 10, backgroundColor: '#F3F8F5' },
+  media: { width: '100%', maxWidth: 390, height: 240, alignSelf: 'center', overflow: 'hidden', borderRadius: 10, backgroundColor: '#F8FBF9' },
   photo: { width: '100%', height: '100%' },
-  switcher: { flexDirection: 'row', backgroundColor: '#E4EDE7', padding: 4, borderRadius: 12, gap: 4 },
+  switcher: { flexDirection: 'row', backgroundColor: '#E9F0EB', padding: 4, borderRadius: 12, gap: 4 },
   switchButton: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 9, paddingHorizontal: 8 },
   selectedButton: { backgroundColor: c.paper },
   switchText: { color: c.muted, fontSize: 13, fontWeight: '500' },
