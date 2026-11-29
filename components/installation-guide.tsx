@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { installationGuides, selectInstallationGuides, problemRegions, guideLayouts, issueLayouts, GUIDE_COLUMNS, GUIDE_ROWS, type InstallationGuide as GuideDefinition, type GuideScene, type GridPoint } from '../constants/installation-guides';
+import { installationGuides, selectInstallationGuides, problemRegions, guideLayouts, issueLayouts, GUIDE_COLUMNS, GUIDE_ROWS, type GuideScene, type GridPoint } from '../constants/installation-guides';
 import { colors as c } from '../constants/theme';
 import type { Inspection } from '../types/inspection';
 
@@ -69,9 +69,6 @@ function Diagram({ scene, capture, label, suspected = false, compact = false }: 
   </View>;
 }
 
-export function GuideIllustration({ guide, status }: { guide: GuideDefinition; status: Inspection['status'] }) {
-  return <View style={a.media}><Diagram scene={guide.scene} capture={!!guide.capture} label={guide.caption} suspected={status === 'suspected'} /></View>;
-}
 export function CorrectInstallationExample({ code }: { code: string }) {
   const guides = installationGuides[code]?.filter(guide => !guide.capture);
   if (!guides?.length) return null;
