@@ -3,7 +3,7 @@ import type { Coords, Inspection, InspectionStatus, Photo } from '../types/inspe
 import { createInspection, type RequestStage } from './api';
 import { demoInspection } from '../constants/demo';
 import { readIntroDone, writeIntroDone } from './preferences';
-import { getCurrentCoords, settleWithin } from './location';
+import { locate, settleWithin } from './location';
 
 // 점검 시작 때 촬영 위치를 이만큼까지만 기다린다. 못 받으면 위치 없이 보낸다.
 const LOCATION_WAIT_MS = 4000;
@@ -32,12 +32,13 @@ export function InspectionProvider({ children }: { children: ReactNode }) {
     catch { setPreferencesError('안내 완료 상태를 저장하지 못했어요. 다시 시도하거나 이번만 건너뛸 수 있어요.'); throw new Error('Storage unavailable'); }
   }
   // locate: 카메라로 막 찍은 사진일 때만 true. 갤러리·예시 사진은 위치를 붙이지 않는다.
-  function selectPhoto(next: Photo | null, isDemo = false, locate = false) {
+  function selectPhoto(next: Photo | null, isDemo = false, withLocation = false) {
     if (active.current) return;
     setPhoto(next); setResult(null); setDemo(isDemo); setError(''); setCoords(null);
-    const request = locate && next && !isDemo ? getCurrentCoords() : null;
+    const asked = withLocation && next && !isDemo ? locate() : null;
+    const request = asked ? asked.then(r => r.coords) : null;
     location.current = request; setLocating(!!request);
-    request?.then(value => { if (location.current === request) { setCoords(value); setLocating(false); } });
+    asked?.then(r => { if (location.current === request) { setCoords(r.coords); setLocating(false); } });
   }
   function cancel() { const current = active.current; active.current = null; current?.abort(); setPending(false); setError('점검을 취소했어요. 사진을 확인한 뒤 다시 요청할 수 있어요.'); }
   function start(demoStatus: InspectionStatus = 'suspected') {

@@ -209,9 +209,30 @@ test('admin detail keeps raw rule findings (code, clause) sorted suspected → h
   assert.equal(d.inspection.id, 'abc123');  // 시민용 변환 결과도 그대로
   for (const code of ['M3', 'M4', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'H1', 'H2', 'H3', 'H4']) assert.ok(RULE_NAMES[code], code);
 });
-function locationModule(location) {
-  return load('services/location.ts', { 'expo-location': { Accuracy: { Balanced: 3 }, ...location } });
+function locationModule(location) {  // 앱(네이티브) 경로: expo-location
+  return load('services/location.ts', { 'react-native': { Platform: { OS: 'ios' } }, 'expo-location': { Accuracy: { Balanced: 3 }, ...location } });
 }
+function webLocationModule(geolocation) {  // 웹 경로: 브라우저 위치 API를 직접 (expo-location 웹 구현은 쓰지 않음)
+  const expo = { requestForegroundPermissionsAsync: async () => { throw new Error('웹에서는 expo-location을 부르면 안 됨'); } };
+  return load('services/location.ts', { 'expo-location': expo }, { navigator: geolocation === undefined ? {} : { geolocation } });
+}
+test('web location: browser API prompts directly; denial, timeout and missing API give a reason, never throw', async () => {
+  let opts;
+  let loc = webLocationModule({ getCurrentPosition: (ok, _err, o) => { opts = o; ok({ coords: { latitude: 36.6283412345, longitude: 127.4562512345 } }); } });
+  const r = await loc.locate();
+  assert.deepEqual({ ...r.coords }, { lat: 36.628341, lng: 127.456251 }); assert.equal(r.issue, undefined);
+  assert.equal(opts.enableHighAccuracy, false); assert.ok(opts.maximumAge <= 60000);  // 오래된 위치를 그대로 쓰지 않게
+  loc = webLocationModule({ getCurrentPosition: (_ok, err) => err({ code: 1 }) });
+  assert.deepEqual({ ...(await loc.locate()) }, { coords: null, issue: 'denied' });
+  loc = webLocationModule({ getCurrentPosition: (_ok, err) => err({ code: 3 }) });
+  assert.equal((await loc.locate()).issue, 'timeout');
+  loc = webLocationModule({ getCurrentPosition: () => {} });  // 브라우저가 아무 응답도 안 줌
+  assert.deepEqual({ ...(await loc.locate(20)) }, { coords: null, issue: 'timeout' });
+  loc = webLocationModule(undefined);
+  assert.deepEqual({ ...(await loc.locate()) }, { coords: null, issue: 'unavailable' });
+  loc = webLocationModule({ getCurrentPosition: () => { throw new Error('blocked'); } });
+  assert.equal((await loc.locate()).issue, 'unavailable');
+});
 test('location: granted permission returns rounded coordinates within server range', async () => {
   const loc = locationModule({
     requestForegroundPermissionsAsync: async () => ({ granted: true }),
